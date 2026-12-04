@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Periodic Table — Explore the Elements</title>
+<style>
+:root{--bg1:#0b1026;--bg2:#1b1040;--tx:#eef1ff;--mu:#9aa3c7;--card:rgba(255,255,255,.07);--bd:rgba(255,255,255,.14);--sheet:#141a3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg1:#eef2ff;--bg2:#f7e9ff;--tx:#1a1f3d;--mu:#5a6390;--card:rgba(255,255,255,.7);--bd:rgba(30,40,100,.18);--sheet:#fff}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:radial-gradient(1200px 700px at 15% -10%,#3a2a8c55,transparent),radial-gradient(900px 600px at 100% 0,#0fb6d455,transparent),linear-gradient(160deg,var(--bg1),var(--bg2));background-color:var(--bg1)}
+header{text-align:center;padding:28px 16px 8px}
+h1{margin:0;font-size:clamp(26px,5vw,44px);letter-spacing:.5px;background:linear-gradient(90deg,#7dd3fc,#c084fc,#fb7185);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:var(--mu);margin:8px auto 0;max-width:560px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px 12px}
+input{background:var(--card);border:1px solid var(--bd);color:var(--tx);padding:9px 14px;border-radius:999px;min-width:220px;font-size:15px;outline:none}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 11px;border-radius:999px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chip i{width:10px;height:10px;border-radius:50%;display:block}
+.chip.on{outline:2px solid var(--tx)}
+.wrap{overflow-x:auto;padding:8px 12px 40px}
+#grid{display:grid;grid-template-columns:repeat(18,minmax(50px,1fr));gap:4px;min-width:960px;max-width:1300px;margin:0 auto}
+.el{position:relative;aspect-ratio:1/1.08;border-radius:9px;border:1px solid var(--bd);background:linear-gradient(145deg,color-mix(in srgb,var(--c) 38%,transparent),color-mix(in srgb,var(--c) 12%,transparent));cursor:pointer;padding:3px 4px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s,box-shadow .15s,opacity .2s;color:var(--tx);font:inherit;text-align:left}
+.el:hover,.el:focus-visible{transform:scale(1.35);z-index:5;box-shadow:0 0 22px var(--c);outline:none}
+.el b{font-size:17px;text-align:center}.el small{font-size:9px;opacity:.75}.el em{font-style:normal;font-size:8px;opacity:.8;text-align:center;white-space:nowrap;overflow:hidden}
+.dim{opacity:.12;pointer-events:none}
+.gap{grid-column:1/-1;height:10px}
+#ov{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
+#ov.show{display:flex}
+#pn{background:var(--sheet);border:1px solid var(--bd);border-radius:20px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:22px;position:relative;box-shadow:0 0 60px color-mix(in srgb,var(--c) 55%,transparent)}
+#x{position:absolute;top:10px;right:14px;background:none;border:0;color:var(--tx);font-size:28px;cursor:pointer}
+.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.big{width:96px;height:96px;border-radius:16px;background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 30%,#000));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;flex:none}
+.big b{font-size:38px;line-height:1}.big span{font-size:12px}
+h2{margin:0;font-size:28px}.cat{color:var(--c);font-weight:600;font-size:14px}
+.sec{margin-top:18px}.sec h3{margin:0 0 6px;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu)}
+.sec p{margin:0;line-height:1.55}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1;min-width:220px}
+.st{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}.st b{display:block;font-size:22px}.st span{font-size:11px;color:var(--mu)}
+.tl{border-left:2px solid var(--c);padding-left:14px;margin-left:4px}
+.tl .y{font-size:26px;font-weight:700;color:var(--c)}
+svg text{fill:var(--mu)}
+</style></head><body>
+<header><h1>⚛ The Periodic Table</h1><p>Tap any element to explore its atom, where it’s found in nature, and the story of who discovered it.</p></header>
+<div class="bar"><input id="q" placeholder="Search name or symbol…" aria-label="Search"><span id="chips" style="display:contents"></span></div>
+<div class="wrap"><div id="grid"></div></div>
+<div id="ov"><div id="pn" role="dialog" aria-modal="true"><button id="x" aria-label="Close">×</button><div id="pc"></div></div></div>
+<script>
+const D=`H|Hydrogen|1.008|1766|Henry Cavendish
+He|Helium|4.0026|1868|Pierre Janssen & Norman Lockyer
+Li|Lithium|6.94|1817|Johan August Arfwedson
+Be|Beryllium|9.0122|1798|Louis-Nicolas Vauquelin
+B|Boron|10.81|1808|Gay-Lussac & Thénard
+C|Carbon|12.011|Ancient|Known since prehistory
+N|Nitrogen|14.007|1772|Daniel Rutherford
+O|Oxygen|15.999|1774|Scheele & Priestley
+F|Fluorine|18.998|1886|Henri Moissan
+Ne|Neon|20.180|1898|William Ramsay & Morris Travers
+Na|Sodium|22.990|1807|Humphry Davy
+Mg|Magnesium|24.305|1808|Humphry Davy
+Al|Aluminium|26.982|1825|Hans Christian Ørsted
+Si|Silicon|28.085|1824|Jöns Jacob Berzelius
+P|Phosphorus|30.974|1669|Hennig Brand
+S|Sulfur|32.06|Ancient|Known since prehistory
+Cl|Chlorine|35.45|1774|Carl Wilhelm Scheele
+Ar|Argon|39.948|1894|Lord Rayleigh & William Ramsay
+K|Potassium|39.098|1807|Humphry Davy
+Ca|Calcium|40.078|1808|Humphry Davy
+Sc|Scandium|44.956|1879|Lars Fredrik Nilson
+Ti|Titanium|47.867|1791|William Gregor
+V|Vanadium|50.942|1801|Andrés Manuel del Río
+Cr|Chromium|51.996|1797|Louis-Nicolas Vauquelin
+Mn|Manganese|54.938|1774|Johan Gottlieb Gahn
+Fe|Iron|55.845|Ancient|Known since prehistory
+Co|Cobalt|58.933|1735|Georg Brandt
+Ni|Nickel|58.693|1751|Axel Fredrik Cronstedt
+Cu|Copper|63.546|Ancient|Known since prehistory
+Zn|Zinc|65.38|1746|Andreas Marggraf
+Ga|Gallium|69.723|1875|Lecoq de Boisbaudran
+Ge|Germanium|72.630|1886|Clemens Winkler
+As|Arsenic|74.922|1250|Albertus Magnus
+Se|Selenium|78.971|1817|Jöns Jacob Berzelius
+Br|Bromine|79.904|1826|Antoine Balard
+Kr|Krypton|83.798|1898|William Ramsay & Morris Travers
+Rb|Rubidium|85.468|1861|Bunsen & Kirchhoff
+Sr|Strontium|87.62|1790|Adair Crawford
+Y|Yttrium|88.906|1794|Johan Gadolin
+Zr|Zirconium|91.224|1789|Martin Klaproth
+Nb|Niobium|92.906|1801|Charles Hatchett
+Mo|Molybdenum|95.95|1778|Carl Wilhelm Scheele
+Tc|Technetium|98|1937|Carlo Perrier & Emilio Segrè
+Ru|Ruthenium|101.07|1844|Karl Ernst Claus
+Rh|Rhodium|102.91|1803|William Hyde Wollaston
+Pd|Palladium|106.42|1803|William Hyde Wollaston
+Ag|Silver|107.87|Ancient|Known since prehistory
+Cd|Cadmium|112.41|1817|Friedrich Stromeyer
+In|Indium|114.82|1863|Reich & Richter
+Sn|Tin|118.71|Ancient|Known since prehistory
+Sb|Antimony|121.76|Ancient|Known since antiquity
+Te|Tellurium|127.60|1782|Franz-Joseph Müller von Reichenstein
+I|Iodine|126.90|1811|Bernard Courtois
+Xe|Xenon|131.29|1898|William Ramsay & Morris Travers
+Cs|Caesium|132.91|1860|Bunsen & Kirchhoff
+Ba|Barium|137.33|1808|Humphry Davy
+La|Lanthanum|138.91|1839|Carl Gustaf Mosander
+Ce|Cerium|140.12|1803|Berzelius & Hisinger
+Pr|Praseodymium|140.91|1885|Carl Auer von Welsbach
+Nd|Neodymium|144.24|1885|Carl Auer von Welsbach
+Pm|Promethium|145|1945|Marinsky, Glendenin & Coryell
+Sm|Samarium|150.36|1879|Lecoq de Boisbaudran
+Eu|Europium|151.96|1901|Eugène-Anatole Demarçay
+Gd|Gadolinium|157.25|1880|Jean Charles de Marignac
+Tb|Terbium|158.93|1843|Carl Gustaf Mosander
+Dy|Dysprosium|162.50|1886|Lecoq de Boisbaudran
+Ho|Holmium|164.93|1878|Marc Delafontaine & Per Teodor Cleve
+Er|Erbium|167.26|1843|Carl Gustaf Mosander
+Tm|Thulium|168.93|1879|Per Teodor Cleve
+Yb|Ytterbium|173.05|1878|Jean Charles de Marignac
+Lu|Lutetium|174.97|1907|Georges Urbain
+Hf|Hafnium|178.49|1923|Coster & von Hevesy
+Ta|Tantalum|180.95|1802|Anders Ekeberg
+W|Tungsten|183.84|1783|Juan José & Fausto Elhuyar
+Re|Rhenium|186.21|1925|Noddack, Tacke & Berg
+Os|Osmium|190.23|1803|Smithson Tennant
+Ir|Iridium|192.22|1803|Smithson Tennant
+Pt|Platinum|195.08|1735|Antonio de Ulloa
+Au|Gold|196.97|Ancient|Known since prehistory
+Hg|Mercury|200.59|Ancient|Known since antiquity
+Tl|Thallium|204.38|1861|William Crookes
+Pb|Lead|207.2|Ancient|Known since prehistory
+Bi|Bismuth|208.98|1753|Claude François Geoffroy
+Po|Polonium|209|1898|Marie & Pierre Curie
+At|Astatine|210|1940|Corson, MacKenzie & Segrè
+Rn|Radon|222|1900|Friedrich Ernst Dorn
+Fr|Francium|223|1939|Marguerite Perey
+Ra|Radium|226|1898|Marie & Pierre Curie
+Ac|Actinium|227|1899|André-Louis Debierne
+Th|Thorium|232.04|1829|Jöns Jacob Berzelius
+Pa|Protactinium|231.04|1917|Hahn & Meitner
+U|Uranium|238.03|1789|Martin Klaproth
+Np|Neptunium|237|1940|McMillan & Abelson
+Pu|Plutonium|244|1940|Glenn Seaborg & team
+Am|Americium|243|1944|Glenn Seaborg & team
+Cm|Curium|247|1944|Glenn Seaborg & team
+Bk|Berkelium|247|1949|Berkeley Lab team
+Cf|Californium|251|1950|Berkeley Lab team
+Es|Einsteinium|252|1952|Albert Ghiorso & team
+Fm|Fermium|257|1952|Albert Ghiorso & team
+Md|Mendelevium|258|1955|Albert Ghiorso & team
+No|Nobelium|259|1966|Dubna (JINR) team
+Lr|Lawrencium|266|1961|Albert Ghiorso & team
+Rf|Rutherfordium|267|1964|Dubna & Berkeley teams
+Db|Dubnium|268|1968|Dubna & Berkeley teams
+Sg|Seaborgium|269|1974|Berkeley Lab team
+Bh|Bohrium|270|1981|GSI Darmstadt team
+Hs|Hassium|277|1984|GSI Darmstadt team
+Mt|Meitnerium|278|1982|GSI Darmstadt team
+Ds|Darmstadtium|281|1994|GSI Darmstadt team
+Rg|Roentgenium|282|1994|GSI Darmstadt team
+Cn|Copernicium|285|1996|GSI Darmstadt team
+Nh|Nihonium|286|2004|RIKEN team, Japan
+Fl|Flerovium|289|1998|Dubna (JINR) team
+Mc|Moscovium|290|2003|Dubna & Livermore teams
+Lv|Livermorium|293|2000|Dubna & Livermore teams
+Ts|Tennessine|294|2010|Dubna, Oak Ridge & Livermore teams
+Og|Oganesson|294|2002|Dubna & Livermore teams`.split("\n").map(l=>l.split("|"));
+const CAT={a:["Alkali metal","#f87171"],e:["Alkaline earth metal","#fb923c"],t:["Transition metal","#facc15"],p:["Post-transition metal","#4ade80"],m:["Metalloid","#2dd4bf"],n:["Reactive nonmetal","#38bdf8"],h:["Halogen","#818cf8"],g:["Noble gas","#c084fc"],l:["Lanthanide","#f472b6"],c:["Actinide","#e879f9"],u:["Unknown properties","#94a3b8"]};
+const inn=(z,a)=>a.includes(z);
+function cat(z){if(inn(z,[3,11,19,37,55,87]))return"a";if(inn(z,[4,12,20,38,56,88]))return"e";if(inn(z,[9,17,35,53,85]))return"h";if(inn(z,[2,10,18,36,54,86]))return"g";if(inn(z,[5,14,32,33,51,52]))return"m";if(inn(z,[1,6,7,8,15,16,34]))return"n";if(z>=57&&z<=71)return"l";if(z>=89&&z<=103)return"c";if(inn(z,[13,31,49,50,81,82,83,84]))return"p";if(z>=113)return"u";return"t"}
+function pos(z){if(z==1)return[1,1];if(z==2)return[1,18];if(z<=4)return[2,z-2];if(z<=10)return[2,z+8];if(z<=12)return[3,z-10];if(z<=18)return[3,z];if(z<=36)return[4,z-18];if(z<=54)return[5,z-36];if(z<=56)return[6,z-54];if(z<=71)return[9,z-54];if(z<=86)return[6,z-68];if(z<=88)return[7,z-86];if(z<=103)return[10,z-86];return[7,z-100]}
+function shells(z){const o=[[1,2],[2,2],[2,6],[3,2],[3,6],[4,2],[3,10],[4,6],[5,2],[4,10],[5,6],[6,2],[4,14],[5,10],[6,6],[7,2],[5,14],[6,10],[7,6]];const s=[0,0,0,0,0,0,0,0];let r=z;for(const[n,c]of o){const k=Math.min(r,c);s[n]+=k;r-=k;if(!r)break}return s.slice(1).filter(x=>x)}
+const N={
+H:["The most abundant element in the universe. On Earth it sits mostly in water and organic compounds; stars like the Sun are mostly hydrogen.","Cavendish collected the flammable gas given off when acids hit metals and showed it makes water when burned. Lavoisier later named it “hydrogen”, the water-former."],
+He:["The second most abundant element in the universe. On Earth it seeps out of underground natural-gas fields.","First spotted as an unknown yellow line in the Sun’s light during a solar eclipse in 1868. William Ramsay isolated it on Earth in 1895."],
+C:["In all living things, plus diamond, graphite, coal, oil and limestone, and as CO₂ in the air.","Humans have used charcoal and soot since prehistory. Lavoisier showed in the 1780s that diamond and charcoal are the same element."],
+N:["Makes up about 78% of Earth’s atmosphere, and is a key part of proteins and DNA.","Rutherford, a Scottish physician, removed oxygen and CO₂ from air and showed the leftover gas could not support life or flame."],
+O:["About 21% of the air, nearly half the mass of Earth’s crust (in silicates and oxides), and most of the mass of water.","Scheele and Priestley each made it by heating mercury oxide in the 1770s. Lavoisier explained its role in burning and named it."],
+Si:["The second most abundant element in Earth’s crust, found in sand, quartz and silicate rocks.","Berzelius isolated pure silicon in 1824 by heating potassium with silicon fluoride."],
+Na:["Locked in table salt, in seawater and in rock-salt beds. Too reactive to exist as a free metal.","Davy isolated it in 1807 by passing electric current through molten caustic soda (electrolysis)."],
+Al:["The most abundant metal in the crust, mined mainly from the ore bauxite.","Ørsted made the first small, impure sample in 1825. Hall and Héroult’s electrolysis process (1886) made it cheap."],
+P:["In phosphate rock and in bones, teeth, DNA and ATP. Mined mainly in Morocco, China and the US.","Alchemist Hennig Brand boiled down large amounts of urine in 1669 hoping to find the philosopher’s stone, and got a glowing white solid."],
+Fe:["Makes up most of Earth’s core and is mined from ores such as hematite and magnetite.","Smelted since the Iron Age, around 1200 BCE, after early meteoritic iron was worked by hand."],
+Au:["Found as native nuggets and flakes in quartz veins and river gravels.","Used by humans for jewellery and coins for over 6,000 years."],
+Ne:["A trace gas in the air (0.0018%), collected by distilling liquid air.","Found by cooling air into a liquid and boiling it slowly, so each gas came off at its own temperature. Ramsay saw its bright red-orange glow in a tube."],
+Tc:["Essentially absent from nature. Made in nuclear reactors and used in medical imaging scans.","The first artificially made element: molybdenum was bombarded with deuterons in a cyclotron. Its name comes from the Greek for “artificial”."],
+Ra:["Found only in tiny traces in uranium ores such as pitchblende.","The Curies processed tonnes of pitchblende to extract a fraction of a gram of glowing radium salt."],
+U:["In ores such as uraninite (pitchblende), mined in Kazakhstan, Canada and Australia.","Klaproth found it in pitchblende in 1789 and named it after the planet Uranus. Becquerel discovered its radioactivity in 1896."],
+Og:["Not found in nature. Only a handful of atoms have ever been made, and they last a fraction of a second.","Produced by firing calcium-48 ions at californium in a particle accelerator at Dubna, Russia, working with US scientists."]};
+const F={a:"Too reactive to exist free in nature. It occurs as salts in seawater, minerals and brines.",e:"Found as compounds in rocks, minerals and seawater, never as the free metal.",t:"Found in ores and minerals in Earth’s crust, then mined and refined into metal.",p:"Found in ores and minerals, extracted by mining and smelting.",m:"Occurs in minerals and rocks, often as oxides or sulfides, and in traces in other ores.",n:"Found in minerals, the atmosphere and living matter, usually bound in compounds.",h:"Occurs as salts (halides) in seawater, brines and minerals.",g:"A trace gas in the atmosphere, collected by distilling liquid air.",l:"Found in rare-earth minerals such as monazite and bastnäsite, mostly mined in China.",c:"Occurs in trace amounts in uranium and thorium ores, or is made in reactors.",u:"Not found in nature. Made artificially in particle accelerators, a few atoms at a time."};
+const E=D.map((d,i)=>{const z=i+1,k=cat(z);return{z,s:d[0],n:d[1],m:d[2],y:d[3],w:d[4],k,syn:z==43||z==61||z>=95}});
+const g=document.getElementById("grid"),q=document.getElementById("q"),chips=document.getElementById("chips");let flt=null;
+E.forEach(e=>{const[r,c]=pos(e.z);const b=document.createElement("button");b.className="el";b.style.cssText=`grid-row:${r};grid-column:${c};--c:${CAT[e.k][1]}`;b.innerHTML=`<small>${e.z}</small><b>${e.s}</b><em>${e.n}</em>`;b.onclick=()=>open(e);e.el=b;g.appendChild(b)});
+const sp=document.createElement("div");sp.className="gap";sp.style.gridRow=8;g.appendChild(sp);
+Object.entries(CAT).forEach(([k,[n,c]])=>{const b=document.createElement("button");b.className="chip";b.innerHTML=`<i style="background:${c}"></i>${n}`;b.onclick=()=>{flt=flt==k?null:k;document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));if(flt)b.classList.add("on");upd()};chips.appendChild(b)});
+function upd(){const t=q.value.trim().toLowerCase();E.forEach(e=>{const ok=(!flt||e.k==flt)&&(!t||e.n.toLowerCase().includes(t)||e.s.toLowerCase()==t||e.s.toLowerCase().startsWith(t));e.el.classList.toggle("dim",!ok)})}
+q.oninput=upd;
+function bohr(sh){let h='<svg viewBox="0 0 200 200" width="190" height="190" role="img" aria-label="Electron shells"><circle cx="100" cy="100" r="6" fill="var(--c)"/>';sh.forEach((c,i)=>{const r=16+i*12.5;h+=`<circle cx="${100}" cy="100" r="${r}" fill="none" stroke="var(--mu)" stroke-opacity=".35"/>`;for(let j=0;j<c;j++){const a=2*Math.PI*j/c;h+=`<circle cx="${100+r*Math.cos(a)}" cy="${100+r*Math.sin(a)}" r="2.6" fill="var(--c)"/>`}});return h+"</svg>"}
+const ov=document.getElementById("ov"),pn=document.getElementById("pn"),pc=document.getElementById("pc");
+function open(e){const sh=shells(e.z),nt=Math.max(0,Math.round(parseFloat(e.m))-e.z),n=N[e.s],anc=e.y=="Ancient";
+const found=n?n[0]:F[e.syn?"u":e.k];
+const how=n?n[1]:anc?"Known since prehistoric or ancient times, so there is no single discoverer.":e.syn?`Created artificially by smashing atomic nuclei together, first reported by ${e.w} in ${e.y}.`:`Identified and isolated by ${e.w} in ${e.y}.`;
+pn.style.setProperty("--c",CAT[e.k][1]);
+pc.innerHTML=`<div class="top"><div class="big"><span>${e.z}</span><b>${e.s}</b><span>${e.m}</span></div><div><h2>${e.n}</h2><div class="cat">${CAT[e.k][0]}</div></div></div>
+<div class="sec"><h3>Atomic components</h3><div class="row"><div class="stats"><div class="st"><b>${e.z}</b><span>Protons</span></div><div class="st"><b>~${nt}</b><span>Neutrons (main isotope)</span></div><div class="st"><b>${e.z}</b><span>Electrons</span></div></div>${bohr(sh)}</div><p style="margin-top:8px;color:var(--mu);font-size:13px">Electrons per shell: ${sh.join(" – ")}</p></div>
+<div class="sec"><h3>Where it’s found</h3><p>${found}</p></div>
+<div class="sec"><h3>Discovery history</h3><div class="tl"><div class="y">${anc?"Ancient times":e.y}</div><p><b>${e.w}</b></p><p style="margin-top:6px">${how}</p></div></div>`;
+ov.classList.add("show")}
+const cl=()=>ov.classList.remove("show");document.getElementById("x").onclick=cl;ov.onclick=e=>{if(e.target==ov)cl()};addEventListener("keydown",e=>{if(e.key=="Escape")cl()});
+</script></body></html>
