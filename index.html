@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Periodic Table — Explore the Elements</title>
+<style>
+:root{--bg1:#0b1026;--bg2:#1b1040;--tx:#eef1ff;--mu:#9aa3c7;--card:rgba(255,255,255,.07);--bd:rgba(255,255,255,.14);--sheet:#141a3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg1:#eef2ff;--bg2:#f7e9ff;--tx:#1a1f3d;--mu:#5a6390;--card:rgba(255,255,255,.7);--bd:rgba(30,40,100,.18);--sheet:#fff}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:radial-gradient(1200px 700px at 15% -10%,#3a2a8c55,transparent),radial-gradient(900px 600px at 100% 0,#0fb6d455,transparent),linear-gradient(160deg,var(--bg1),var(--bg2));background-color:var(--bg1)}
+header{text-align:center;padding:28px 16px 8px}
+h1{margin:0;font-size:clamp(26px,5vw,44px);letter-spacing:.5px;background:linear-gradient(90deg,#7dd3fc,#c084fc,#fb7185);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:var(--mu);margin:8px auto 0;max-width:560px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px 12px}
+input{background:var(--card);border:1px solid var(--bd);color:var(--tx);padding:9px 14px;border-radius:999px;min-width:220px;font-size:15px;outline:none}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 11px;border-radius:999px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chip i{width:10px;height:10px;border-radius:50%;display:block}
+.chip.on{outline:2px solid var(--tx)}
+.wrap{overflow-x:auto;padding:8px 12px 40px}
+#grid{display:grid;grid-template-columns:repeat(18,minmax(50px,1fr));gap:4px;min-width:960px;max-width:1300px;margin:0 auto}
+.el{position:relative;aspect-ratio:1/1.08;border-radius:9px;border:1px solid var(--bd);background:linear-gradient(145deg,color-mix(in srgb,var(--c) 38%,transparent),color-mix(in srgb,var(--c) 12%,transparent));cursor:pointer;padding:3px 4px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s,box-shadow .15s,opacity .2s;color:var(--tx);font:inherit;text-align:left}
+.el:hover,.el:focus-visible{transform:scale(1.35);z-index:5;box-shadow:0 0 22px var(--c);outline:none}
+.el b{font-size:17px;text-align:center}.el small{font-size:9px;opacity:.75}.el em{font-style:normal;font-size:8px;opacity:.8;text-align:center;white-space:nowrap;overflow:hidden}
+.dim{opacity:.12;pointer-events:none}
+.gap{grid-column:1/-1;height:10px}
+#ov{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
+#ov.show{display:flex}
+#pn{background:var(--sheet);border:1px solid var(--bd);border-radius:20px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:22px;position:relative;box-shadow:0 0 60px color-mix(in srgb,var(--c) 55%,transparent)}
+#x{position:absolute;top:10px;right:14px;background:none;border:0;color:var(--tx);font-size:28px;cursor:pointer}
+.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.big{width:96px;height:96px;border-radius:16px;background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 30%,#000));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;flex:none}
+.big b{font-size:38px;line-height:1}.big span{font-size:12px}
+h2{margin:0;font-size:28px}.cat{color:var(--c);font-weight:600;font-size:14px}
+.sec{margin-top:18px}.sec h3{margin:0 0 6px;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu)}
+.sec p{margin:0;line-height:1.55}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1;min-width:220px}
+.st{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}.st b{display:block;font-size:22px}.st span{font-size:11px;color:var(--mu)}
+.tl{border-left:2px solid var(--c);padding-left:14px;margin-left:4px}
+.tl .y{font-size:26px;font-weight:700;color:var(--c)}
+svg text{fill:var(--mu)}
+</style></head><body>
+<header><h1>⚛ The Periodic Table</h1><p>Tap any element to explore its atom, where it’s found in nature, and the story of who discovered it.</p></header>
+<div class="bar"><input id="q" placeholder="Search name or symbol…" aria-label="Search"><span id="chips" style="display:contents"></span></div>
+<div class="wrap"><div id="grid"></div></div>
+<div id="ov"><div id="pn" role="dialog" aria-modal="true"><button id="x" aria-label="Close">×</button><div id="pc"></div></div></div>
+<script>
+const D=`H|Hydrogen|1.008|1766|Henry Cavendish
+He|Helium|4.0026|1868|Pierre Janssen & Norman Lockyer
+Li|Lithium|6.94|1817|Johan August Arfwedson
+Be|Beryllium|9.0122|1798|Louis-Nicolas Vauquelin
+B|Boron|10.81|1808|Gay-Lussac & Thénard
+C|Carbon|12.011|Ancient|Known since prehistory
+N|Nitrogen|14.007|1772|Daniel Rutherford
+O|Oxygen|15.999|1774|Scheele & Priestley
+F|Fluorine|18.998|1886|Henri Moissan
+Ne|Neon|20.180|1898|William Ramsay & Morris Travers
+Na|Sodium|22.990|1807|Humphry Davy
+Mg|Magnesium|24.305|1808|Humphry Davy
+Al|Aluminium|26.982|1825|Hans Christian Ørsted
+Si|Silicon|28.085|1824|Jöns Jacob Berzelius
+P|Phosphorus|30.974|1669|Hennig Brand
+S|Sulfur|32.06|Ancient|Known since prehistory
+Cl|Chlorine|35.45|1774|Carl Wilhelm Scheele
+Ar|Argon|39.948|1894|Lord Rayleigh & William Ramsay
+K|Potassium|39.098|1807|Humphry Davy
+Ca|Calcium|40.078|1808|Humphry Davy
+Sc|Scandium|44.956|1879|Lars Fredrik Nilson
+Ti|Titanium|47.867|1791|William Gregor
+V|Vanadium|50.942|1801|Andrés Manuel del Río
+Cr|Chromium|51.996|1797|Louis-Nicolas Vauquelin
+Mn|Manganese|54.938|1774|Johan Gottlieb Gahn
+Fe|Iron|55.845|Ancient|Known since prehistory
+Co|Cobalt|58.933|1735|Georg Brandt
+Ni|Nickel|58.693|1751|Axel Fredrik Cronstedt
+Cu|Copper|63.546|Ancient|Known since prehistory
+Zn|Zinc|65.38|1746|Andreas Marggraf
+Ga|Gallium|69.723|1875|Lecoq de Boisbaudran
+Ge|Germanium|72.630|1886|Clemens Winkler
+As|Arsenic|74.922|1250|Albertus Magnus
+Se|Selenium|78.971|1817|Jöns Jacob Berzelius
+Br|Bromine|79.904|1826|Antoine Balard
+Kr|Krypton|83.798|1898|William Ramsay & Morris Travers
